@@ -57,7 +57,7 @@ try:
             kwargs.setdefault("fused", False)
             super().__init__(*args, **kwargs)
     tf_keras.layers.BatchNormalization = _PatchedBN
-    for _sub in ["", "layers", "backend", "models", "initializers", "regularizers",
+    for _sub in ["", "layers", "backend", "models", "callbacks", "initializers", "regularizers",
                  "constraints", "activations", "utils", "optimizers", "losses", "metrics"]:
         _m = f"keras.{_sub}" if _sub else "keras"
         sys.modules[_m] = getattr(tf_keras, _sub) if _sub else tf_keras
@@ -76,6 +76,53 @@ runpy.run_path(_script, run_name="__main__")
 """
 
 
+def patch_synthseg_repo_numpy2(synthseg_repo: Path) -> None:
+    """Idempotently patch all 4 NumPy 1.24+/2.x scalar-assignment bugs in pinned BBillot/SynthSeg.
+
+    Fixes:
+      - SynthSeg/predict.py lines 579, 587, 589 (get_flip_indices: 1D np.where assigned to scalar)
+      - ext/lab2im/edit_volumes.py line 640 (align_volume_to_ref: non-RAS axis swap np.where)
+    """
+    patches = [
+        (
+            synthseg_repo / "SynthSeg" / "predict.py",
+            [
+                (
+                    "lr_indices[i, j] = np.where(labels_segmentation == lab)[0]\n",
+                    "lr_indices[i, j] = np.where(labels_segmentation == lab)[0][0]\n",
+                ),
+                (
+                    "flip_indices[i] = lr_indices[1, np.where(lr_corresp_unique[0, :] == labels_segmentation[i])]\n",
+                    "flip_indices[i] = lr_indices[1, np.where(lr_corresp_unique[0, :] == labels_segmentation[i])[0][0]]\n",
+                ),
+                (
+                    "flip_indices[i] = lr_indices[0, np.where(lr_corresp_unique[1, :] == labels_segmentation[i])]\n",
+                    "flip_indices[i] = lr_indices[0, np.where(lr_corresp_unique[1, :] == labels_segmentation[i])[0][0]]\n",
+                ),
+            ],
+        ),
+        (
+            synthseg_repo / "ext" / "lab2im" / "edit_volumes.py",
+            [
+                (
+                    "swapped_axis_idx = np.where(ras_axes_flo == ras_axes_ref[i])\n",
+                    "swapped_axis_idx = np.where(ras_axes_flo == ras_axes_ref[i])[0][0]\n",
+                ),
+            ],
+        ),
+    ]
+    for fpath, repls in patches:
+        if not fpath.is_file():
+            continue
+        orig = fpath.read_text(encoding="utf-8")
+        updated = orig
+        for old, new in repls:
+            updated = updated.replace(old, new)
+        if updated != orig:
+            fpath.write_text(updated, encoding="utf-8")
+            print(f"[02_run_synthseg] Applied NumPy 2.x compatibility patch to {fpath.name}")
+
+
 def install_synthseg_compat_shims() -> None:
     """Shim NumPy 2.x removed aliases and redirect bare `import keras` to legacy `tf_keras`."""
     os.environ["TF_USE_LEGACY_KERAS"] = "1"
@@ -87,7 +134,6 @@ def install_synthseg_compat_shims() -> None:
         ("int", int),
         ("float", float),
         ("bool", bool),
-        ("object", object),
         ("complex", complex),
     ]:
         if not hasattr(np, alias):
@@ -114,6 +160,7 @@ def install_synthseg_compat_shims() -> None:
             "layers",
             "backend",
             "models",
+            "callbacks",
             "initializers",
             "regularizers",
             "constraints",
@@ -163,6 +210,7 @@ def run_synthseg_subprocess(
     use_cpu: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run SynthSeg_predict.py on a single scan via compatibility shim in a temp dir."""
+    patch_synthseg_repo_numpy2(synthseg_repo)
     predict_script = synthseg_repo / "scripts" / "commands" / "SynthSeg_predict.py"
     if not predict_script.is_file():
         raise FileNotFoundError(f"SynthSeg entrypoint not found: {predict_script}")
@@ -234,6 +282,7 @@ class InProcessSynthSegRunner:
         crop: int | None,
         use_cpu: bool = False,
     ):
+        patch_synthseg_repo_numpy2(synthseg_repo)
         install_synthseg_compat_shims()
         if use_cpu:
             os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
