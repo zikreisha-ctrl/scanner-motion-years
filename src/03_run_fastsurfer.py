@@ -219,6 +219,7 @@ def run_fastsurfer_single_scan(
 
             proc = subprocess.run(
                 cmd,
+                cwd=str(fastsurfer_repo),
                 env=env,
                 capture_output=True,
                 text=True,
