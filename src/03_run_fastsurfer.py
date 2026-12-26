@@ -257,6 +257,7 @@ def run_cohort(
     max_scans: int | None = None,
     dry_run: bool = False,
     use_cpu: bool = False,
+    fail_on_error: bool = False,
 ) -> dict[str, int]:
     """Run FastSurferCNN --seg_only for one cohort with per-scan checkpointing."""
     vol_csv = checkpoint_dir / model_cfg["checkpoint_vol_template"].format(cohort=cohort)
@@ -352,7 +353,7 @@ def run_cohort(
                     "batch_used": batch_size,
                     "elapsed_sec": elapsed,
                     "gpu_name": gpu_info["gpu_name"],
-                    "error_msg": f"{type(exc).__name__}: {str(exc)[:500]}",
+                    "error_msg": f"{type(exc).__name__}: {str(exc)[:800]}",
                     "timestamp_utc": utc_now_iso(),
                 },
             )
@@ -360,6 +361,8 @@ def run_cohort(
                 f"  [{completed_now + failed_now}/{total_pending}] FAIL {scan_id} "
                 f"({elapsed:.2f}s): {exc}"
             )
+            if fail_on_error:
+                raise
 
     return {
         "completed_now": completed_now,
@@ -416,6 +419,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--cpu", action="store_true", help="Force CPU execution.")
     parser.add_argument("--dry-run", action="store_true", help="Report pending scan counts only.")
+    parser.add_argument(
+        "--fail-on-error",
+        action="store_true",
+        help="Raise immediately on first scan failure (recommended for smoke tests).",
+    )
     return parser.parse_args(argv)
 
 
@@ -450,6 +458,7 @@ def main(argv: list[str] | None = None) -> None:
             max_scans=args.max_scans,
             dry_run=args.dry_run,
             use_cpu=args.cpu,
+            fail_on_error=args.fail_on_error,
         )
 
 

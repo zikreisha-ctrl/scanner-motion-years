@@ -342,26 +342,47 @@ def enrich_mr_art(df: pd.DataFrame, raw_dir: Path) -> pd.DataFrame:
             pmap["sex"] = part[sex_col].apply(canonicalize_sex) if sex_col else "Unknown"
             sub = sub.merge(pmap.drop_duplicates("subject_id"), on="subject_id", how="left")
 
-    # derivatives/scores.tsv (clinical artefact score 1/2/3)
+    # derivatives/scores.tsv (clinical artefact score 1/2/3) + per-subject sub-*/*_scans.tsv fallback
+    score_frames = []
     scores_path = raw_dir / "derivatives" / "scores.tsv"
     if scores_path.is_file():
         sc = _read_tabular_any(scores_path)
         name_col = _find_col(sc, ["bids_name", "filename", "scan", "image", "subject"])
-        score_col = _find_col(sc, ["score", "clinical_artefact_score", "artefact_score", "rating"])
+        score_col = _find_col(sc, ["scores", "score", "clinical_artefact_score", "artefact_score", "rating"])
         if name_col and score_col:
-            sc_clean = pd.DataFrame(
-                {
-                    "bids_stem": sc[name_col].astype(str).apply(lambda x: strip_nifti_ext(Path(x.strip()).name)),
-                    "clinical_artefact_score": pd.to_numeric(sc[score_col], errors="coerce"),
-                }
+            score_frames.append(
+                pd.DataFrame(
+                    {
+                        "bids_stem": sc[name_col].astype(str).apply(lambda x: strip_nifti_ext(Path(x.strip()).name)),
+                        "clinical_artefact_score": pd.to_numeric(sc[score_col], errors="coerce"),
+                    }
+                )
             )
-            sub = sub.merge(sc_clean.drop_duplicates("bids_stem"), on="bids_stem", how="left")
+    for scans_tsv in sorted(raw_dir.glob("sub-*/*_scans.tsv")):
+        try:
+            st = _read_tabular_any(scans_tsv)
+            name_col = _find_col(st, ["filename", "bids_name"])
+            score_col = _find_col(st, ["scores", "score", "artefact_score", "rating"])
+            if name_col and score_col:
+                score_frames.append(
+                    pd.DataFrame(
+                        {
+                            "bids_stem": st[name_col].astype(str).apply(lambda x: strip_nifti_ext(Path(x.strip()).name)),
+                            "clinical_artefact_score": pd.to_numeric(st[score_col], errors="coerce"),
+                        }
+                    )
+                )
+        except Exception:
+            continue
+    if score_frames:
+        sc_all = pd.concat(score_frames, ignore_index=True).dropna(subset=["clinical_artefact_score"])
+        sub = sub.merge(sc_all.drop_duplicates("bids_stem", keep="first"), on="bids_stem", how="left")
 
-    # derivatives/mriqc/*.tsv
-    mriqc_dir = raw_dir / "derivatives" / "mriqc"
-    if mriqc_dir.is_dir():
+    # derivatives/mriqc*/*.tsv (MR-ART ds004173 uses derivatives/mriqc-0.16.1/group_T1w.tsv or derivatives/mriqc/)
+    deriv_dir = raw_dir / "derivatives"
+    if deriv_dir.is_dir():
         iqm_frames = []
-        for tsv in sorted(mriqc_dir.glob("*.tsv")):
+        for tsv in sorted(deriv_dir.glob("mriqc*/*.tsv")):
             try:
                 iq = _read_tabular_any(tsv)
                 name_c = _find_col(iq, ["bids_name", "filename"])
