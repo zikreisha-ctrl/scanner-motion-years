@@ -25,17 +25,32 @@ models:
         checkpoint_qc_template: "synthseg_robust_{cohort}_qc.csv"
     weights:
       # Official SynthSeg 2.0 weight files placed in <synthseg_repo>/models/
-      # Hosted via FreeSurfer / UCL SynthSeg release mirrors
+      # Primary: FreeSurfer official git-annex HTTPS CDN (verified SHA-256 from freesurfer/freesurfer)
+      # Fallback bundle: Benjamin Billot's official MIT SharePoint archive (BBillot/SynthSeg#114)
       directory_rel: "models"
+      bundle_fallback_url: "https://mitprod-my.sharepoint.com/:u:/g/personal/bbillot_mit_edu/Ebqxo6YgUmBJkOML0m8NSXgBrhaHG7iqClFXRXPinS6FGw?e=DzKf1p&download=1"
       files:
         - name: "synthseg_2.0.h5"
-          freesurfer_mirror: "https://surfer.nmr.mgh.harvard.edu/ftp/dist/freesurfer/synthseg/synthseg_2.0.h5"
+          size_bytes: 53079152
+          sha256: "f190bfd742f450ef3ca2c9df9ed4d2e0232b3a74471da5e51b7770bacdf80c3e"
+          urls:
+            - "https://surfer.nmr.mgh.harvard.edu/pub/dist/freesurfer/repo/annex.git/annex/objects/bee/241/SHA256E-s53079152--f190bfd742f450ef3ca2c9df9ed4d2e0232b3a74471da5e51b7770bacdf80c3e.0.h5/SHA256E-s53079152--f190bfd742f450ef3ca2c9df9ed4d2e0232b3a74471da5e51b7770bacdf80c3e.0.h5"
+            - "https://huggingface.co/datasets/neurodeskorg/webapps/resolve/main/synthseg/models/synthseg_2.0.h5"
         - name: "synthseg_robust_2.0.h5"
-          freesurfer_mirror: "https://surfer.nmr.mgh.harvard.edu/ftp/dist/freesurfer/synthseg/synthseg_robust_2.0.h5"
+          size_bytes: 214606800
+          sha256: "7bc30bf5c3d204f20c4a6cb5a283aedbcab6af1de927cda783f59b67d19cb01c"
+          urls:
+            - "https://surfer.nmr.mgh.harvard.edu/pub/dist/freesurfer/repo/annex.git/annex/objects/187/db4/SHA256E-s214606800--7bc30bf5c3d204f20c4a6cb5a283aedbcab6af1de927cda783f59b67d19cb01c.0.h5/SHA256E-s214606800--7bc30bf5c3d204f20c4a6cb5a283aedbcab6af1de927cda783f59b67d19cb01c.0.h5"
         - name: "synthseg_parc_2.0.h5"
-          freesurfer_mirror: "https://surfer.nmr.mgh.harvard.edu/ftp/dist/freesurfer/synthseg/synthseg_parc_2.0.h5"
+          size_bytes: 53090840
+          sha256: "83bb1de76fb6f173c6dacacd433f81209fc6abb1dbc179a930ec06ecabbeb684"
+          urls:
+            - "https://surfer.nmr.mgh.harvard.edu/pub/dist/freesurfer/repo/annex.git/annex/objects/c04/403/SHA256E-s53090840--83bb1de76fb6f173c6dacacd433f81209fc6abb1dbc179a930ec06ecabbeb684.0.h5/SHA256E-s53090840--83bb1de76fb6f173c6dacacd433f81209fc6abb1dbc179a930ec06ecabbeb684.0.h5"
         - name: "synthseg_qc_2.0.h5"
-          freesurfer_mirror: "https://surfer.nmr.mgh.harvard.edu/ftp/dist/freesurfer/synthseg/synthseg_qc_2.0.h5"
+          size_bytes: 49878004
+          sha256: "fb92e37daa0842bdd8a03bc06a3b36b0d38810e31c714659cedd09119c0abfb7"
+          urls:
+            - "https://surfer.nmr.mgh.harvard.edu/pub/dist/freesurfer/repo/annex.git/annex/objects/3ac/fe4/SHA256E-s49878004--fb92e37daa0842bdd8a03bc06a3b36b0d38810e31c714659cedd09119c0abfb7.0.h5/SHA256E-s49878004--fb92e37daa0842bdd8a03bc06a3b36b0d38810e31c714659cedd09119c0abfb7.0.h5"
     gpu_profiles:
       L4:
         min_vram_gb: 20.0
