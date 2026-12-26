@@ -1,0 +1,170 @@
+# Cohort definitions, acquisition sources, QC thresholds, and pre-registered statistical parameters
+project:
+  name: scanner-motion-years
+  title: "Scanner-Years and Motion-Years: Decomposing Real-World Brain Volumetry Drift Across MRI Vendors, Clinical Scanners, and Head Motion"
+  seed: 20260401
+
+storage_budget:
+  max_compressed_download_gb: 15.0
+  max_peak_working_disk_gb: 40.0
+
+cohorts:
+  on_harmony:
+    display_name: "ON-Harmony (ds004712)"
+    source_type: openneuro_s3
+    s3_uri: "s3://openneuro.org/ds004712"
+    raw_subdir: "on_harmony"
+    design: "3T cross-vendor travelling subjects (6 scanners, 3 vendors) + 5x within-scanner repeats"
+    exclude_globs:
+      - "*defacemask*"
+      - "*_mask*"
+    include_t1_globs:
+      - "sub-*/ses-*/anat/*_T1w.nii.gz"
+      - "sub-*/ses-*/anat/*_T1w.nii"
+      - "sub-*/anat/*_T1w.nii.gz"
+      - "sub-*/anat/*_T1w.nii"
+    metadata_files:
+      participants: "participants.tsv"
+      session_delays_glob: "*session_delays*"
+    run_synthseg_standard: true
+    run_synthseg_robust: true
+    run_fastsurfer: true
+
+  fthp:
+    display_name: "FTHP (Frequently Traveling Human Phantom)"
+    source_type: kaggle
+    kaggle_dataset: "ukeppendorf/frequently-traveling-human-phantom-fthp-dataset"
+    raw_subdir: "fthp"
+    design: "Single travelling phantom across ~116 clinical MRI scanners over ~2.5 years + within-session repeats"
+    exclude_globs:
+      - "*defacemask*"
+      - "*_mask*"
+    include_t1_globs:
+      - "**/*T1w*.nii.gz"
+      - "**/*T1w*.nii"
+      - "**/*.nii.gz"
+      - "**/*.nii"
+    metadata_files:
+      participants: "participants.tsv"
+      sessions_glob: "*sessions*.tsv"
+      scans_glob: "*scans*.tsv"
+    run_synthseg_standard: true
+    run_synthseg_robust: true
+    run_fastsurfer: true
+
+  mr_art:
+    display_name: "MR-ART (ds004173)"
+    source_type: openneuro_s3
+    s3_uri: "s3://openneuro.org/ds004173"
+    raw_subdir: "mr_art"
+    design: "Real graded head motion (STAND, HM1, HM2) with clinical artefact ratings (1/2/3) & MRIQC IQMs"
+    exclude_globs:
+      - "*defacemask*"
+      - "*_mask*"
+    include_t1_globs:
+      - "sub-*/anat/*_T1w.nii.gz"
+      - "sub-*/anat/*_T1w.nii"
+      - "sub-*/ses-*/anat/*_T1w.nii.gz"
+    metadata_files:
+      participants: "participants.tsv"
+      scores: "derivatives/scores.tsv"
+      mriqc_dir: "derivatives/mriqc"
+    motion_conditions:
+      baseline: "STAND"
+      mild: "HM1"
+      moderate: "HM2"
+    run_synthseg_standard: true
+    run_synthseg_robust: true
+    run_fastsurfer: true
+
+  ixi:
+    display_name: "IXI Healthy Lifespan Cohort"
+    source_type: direct_http
+    t1_tar_url: "https://biomedic.doc.ic.ac.uk/brain-development/downloads/IXI/IXI-T1.tar"
+    metadata_xls_url: "https://biomedic.doc.ic.ac.uk/brain-development/downloads/IXI/IXI.xls"
+    raw_subdir: "ixi"
+    design: "Healthy cross-sectional aging (ages 20-86) across 3 London hospital scanners"
+    exclude_globs:
+      - "*defacemask*"
+      - "*_mask*"
+    include_t1_globs:
+      - "**/*-T1.nii.gz"
+      - "**/*-T1.nii"
+      - "**/*.nii.gz"
+    sites:
+      Guys:
+        hospital: "Guy's Hospital"
+        vendor: "Philips"
+        field_strength_t: 1.5
+        scanner_model: "Gyroscan Intera 1.5T"
+      HH:
+        hospital: "Hammersmith Hospital"
+        vendor: "Philips"
+        field_strength_t: 3.0
+        scanner_model: "Intera 3T"
+      IOP:
+        hospital: "Institute of Psychiatry"
+        vendor: "GE"
+        field_strength_t: 1.5
+        scanner_model: "Signa 1.5T"
+    run_synthseg_standard: true
+    run_synthseg_robust: false
+    run_fastsurfer: true
+
+qc_audit:
+  # ON-Harmony Phase A Philips quirk: raw NIfTI scl_slope in ~40-130x range
+  philips_scl_slope_flag_min: 10.0
+  philips_scl_slope_expected_band: [40.0, 130.0]
+  max_anisotropy_ratio: 2.5
+  max_zero_frac: 0.95
+  expected_ndim: 3
+
+primary_regions:
+  - key: bilateral_hippocampus
+    label: "Hippocampus (Bilateral)"
+    direction_atrophy: -1    # volume decreases with aging/atrophy
+    plot_in_fig1: true
+  - key: bilateral_amygdala
+    label: "Amygdala (Bilateral)"
+    direction_atrophy: -1
+    plot_in_fig1: true
+  - key: bilateral_thalamus
+    label: "Thalamus (Bilateral)"
+    direction_atrophy: -1
+    plot_in_fig1: true
+  - key: bilateral_caudate
+    label: "Caudate (Bilateral)"
+    direction_atrophy: -1
+    plot_in_fig1: true
+  - key: bilateral_lateral_ventricles
+    label: "Lateral Ventricles (Bilateral)"
+    direction_atrophy: 1     # ventricles expand with aging/atrophy
+    plot_in_fig1: true
+  - key: cerebral_cortex
+    label: "Cerebral Cortex (Total)"
+    direction_atrophy: -1
+    plot_in_fig1: true
+  - key: cerebral_white_matter
+    label: "Cerebral White Matter (Total)"
+    direction_atrophy: -1
+    plot_in_fig1: false
+  - key: etiv
+    label: "eTIV / Total Intracranial Volume"
+    direction_atrophy: 0
+    plot_in_fig1: false
+
+statistics:
+  ixi_full_age_range: [20, 86]
+  ixi_dementia_screening_age_range: [50, 86]
+  ixi_anchor_age_range: [50, 80]
+  mr_art_older_subgroup_min_age: 45.0
+  # Published annual hippocampal atrophy rate in MCI/early AD (e.g., Jack et al., Henneman et al., Schuff et al.)
+  mci_ad_hippocampus_annual_pct_loss: 3.5
+  mci_ad_hippocampus_annual_pct_band: [3.0, 4.0]
+  decision_flip_z_cutoffs: [-1.5, -2.0]
+  decision_flip_hipp_annual_pct_cutoff: 2.0
+  silent_failure_years_threshold: 3.0
+  bootstrap_resamples: 10000
+  bootstrap_ci_level: 0.95
+  fdr_alpha: 0.05
+  loso_calibration_k: [3, 5, 10]

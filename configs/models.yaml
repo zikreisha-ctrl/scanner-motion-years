@@ -1,0 +1,132 @@
+# Pinned segmentation model versions, exact upstream commits, L4/T4 GPU profiles, and label mappings
+
+models:
+  synthseg:
+    display_name: "SynthSeg 2.0"
+    repo_url: "https://github.com/BBillot/SynthSeg.git"
+    branch: "master"
+    commit_sha: "2a2aa3bbfccb83f8253a51ca8b329b9938a2646d"
+    commit_date: "2024-07-17"
+    version: "2.0"
+    entrypoint: "scripts/commands/SynthSeg_predict.py"
+    env_vars:
+      TF_USE_LEGACY_KERAS: "1"
+      TF_FORCE_GPU_ALLOW_GROWTH: "true"
+    modes:
+      standard:
+        cli_flags: ["--parc"]
+        cohorts: ["on_harmony", "fthp", "mr_art", "ixi"]
+        checkpoint_vol_template: "synthseg_standard_{cohort}_volumes.csv"
+        checkpoint_qc_template: "synthseg_standard_{cohort}_qc.csv"
+      robust:
+        cli_flags: ["--parc", "--robust"]
+        cohorts: ["on_harmony", "mr_art", "fthp"]
+        checkpoint_vol_template: "synthseg_robust_{cohort}_volumes.csv"
+        checkpoint_qc_template: "synthseg_robust_{cohort}_qc.csv"
+    weights:
+      # Official SynthSeg 2.0 weight files placed in <synthseg_repo>/models/
+      # Hosted via FreeSurfer / UCL SynthSeg release mirrors
+      directory_rel: "models"
+      files:
+        - name: "synthseg_2.0.h5"
+          freesurfer_mirror: "https://surfer.nmr.mgh.harvard.edu/ftp/dist/freesurfer/synthseg/synthseg_2.0.h5"
+        - name: "synthseg_robust_2.0.h5"
+          freesurfer_mirror: "https://surfer.nmr.mgh.harvard.edu/ftp/dist/freesurfer/synthseg/synthseg_robust_2.0.h5"
+        - name: "synthseg_parc_2.0.h5"
+          freesurfer_mirror: "https://surfer.nmr.mgh.harvard.edu/ftp/dist/freesurfer/synthseg/synthseg_parc_2.0.h5"
+        - name: "synthseg_qc_2.0.h5"
+          freesurfer_mirror: "https://surfer.nmr.mgh.harvard.edu/ftp/dist/freesurfer/synthseg/synthseg_qc_2.0.h5"
+    gpu_profiles:
+      L4:
+        min_vram_gb: 20.0
+        threads: 4
+        crop: 192
+      T4:
+        min_vram_gb: 12.0
+        threads: 2
+        crop: 192
+      CPU_FALLBACK:
+        min_vram_gb: 0.0
+        threads: 4
+        crop: 192
+    # Exact column names emitted by SynthSeg 2.0 (--vol and --qc)
+    volume_column_map:
+      left_hippocampus: ["left hippocampus"]
+      right_hippocampus: ["right hippocampus"]
+      left_amygdala: ["left amygdala"]
+      right_amygdala: ["right amygdala"]
+      left_thalamus: ["left thalamus"]
+      right_thalamus: ["right thalamus"]
+      left_caudate: ["left caudate"]
+      right_caudate: ["right caudate"]
+      left_lateral_ventricle: ["left lateral ventricle"]
+      right_lateral_ventricle: ["right lateral ventricle"]
+      left_inf_lat_vent: ["left inferior lateral ventricle"]
+      right_inf_lat_vent: ["right inferior lateral ventricle"]
+      left_cerebral_cortex: ["left cerebral cortex"]
+      right_cerebral_cortex: ["right cerebral cortex"]
+      left_cerebral_white_matter: ["left cerebral white matter"]
+      right_cerebral_white_matter: ["right cerebral white matter"]
+      etiv: ["total intracranial"]
+    qc_columns:
+      - "general white matter"
+      - "general grey matter"
+      - "general csf"
+      - "cerebellum"
+      - "brainstem"
+      - "thalamus"
+      - "putamen+pallidum"
+      - "hippocampus+amygdala"
+
+  fastsurfer:
+    display_name: "FastSurferCNN (FastSurferVINN --seg_only)"
+    repo_url: "https://github.com/Deep-MI/FastSurfer.git"
+    release_tag: "v2.6.1"
+    commit_sha: "6fa0b027267b9557414d23d8986b3aaf1e22022c"
+    release_date: "2026-11-11"
+    entrypoint_script: "run_fastsurfer.sh"
+    entrypoint_python: "FastSurferCNN/run_prediction.py"
+    cli_flags:
+      - "--seg_only"
+      - "--no_cereb"
+      - "--no_hypothal"
+      - "--no_biasfield"
+    cohorts: ["on_harmony", "fthp", "mr_art", "ixi"]
+    checkpoint_vol_template: "fastsurfer_segonly_{cohort}_volumes.csv"
+    gpu_profiles:
+      L4:
+        min_vram_gb: 20.0
+        batch_size: 16
+        viewagg_device: "cuda"
+        threads: 4
+      T4:
+        min_vram_gb: 12.0
+        batch_size: 4
+        viewagg_device: "cpu"
+        threads: 2
+      CPU_FALLBACK:
+        min_vram_gb: 0.0
+        batch_size: 1
+        viewagg_device: "cpu"
+        threads: 4
+    # Standard FreeSurfer aseg+DKT LUT integer label IDs produced by FastSurferVINN
+    freesurfer_label_ids:
+      left_cerebral_white_matter: [2]
+      right_cerebral_white_matter: [41]
+      left_lateral_ventricle: [4]
+      right_lateral_ventricle: [43]
+      left_inf_lat_vent: [5]
+      right_inf_lat_vent: [44]
+      left_thalamus: [10]
+      right_thalamus: [49]
+      left_caudate: [11]
+      right_caudate: [50]
+      left_hippocampus: [17]
+      right_hippocampus: [53]
+      left_amygdala: [18]
+      right_amygdala: [54]
+      # Cortical gray matter: explicit cortex labels (3, 42) + DKT cortical parcellation IDs
+      left_cerebral_cortex_range: [1002, 1035]
+      right_cerebral_cortex_range: [2002, 2035]
+      left_cerebral_cortex_fallback: [3]
+      right_cerebral_cortex_fallback: [42]

@@ -1,0 +1,61 @@
+# Raw neuroimaging data & archives (NEVER commit PHI/large NIfTIs)
+data/raw/
+data/work/
+*.nii
+*.nii.gz
+*.mgz
+*.mgh
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+
+# Credentials & secrets
+kaggle.json
+.env
+*.pem
+*.key
+license.txt
+
+# Large model weights & checkpoints
+*.h5
+*.hdf5
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.safetensors
+*.bin
+models/
+external/
+
+# Compiled / intermediate large tables (keep results/tables/ tracked)
+results/compiled/
+results/raw_inference/
+*.parquet
+*.feather
+
+# Python / Jupyter / OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
+.DS_Store
+Thumbs.db
+
+# Explicitly track lightweight research outputs
+!manifests/
+!manifests/*.csv
+!results/tables/
+!results/tables/*
+!figures/
+!figures/*
+!paper/
+!paper/*
