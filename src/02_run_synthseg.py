@@ -51,16 +51,23 @@ for _a, _t in [("int", int), ("float", float), ("bool", bool), ("object", object
         setattr(np, _a, _t)
 try:
     import tf_keras
+    _orig_bn = tf_keras.layers.BatchNormalization
+    class _PatchedBN(_orig_bn):
+        def __init__(self, *args, **kwargs):
+            kwargs.setdefault("fused", False)
+            super().__init__(*args, **kwargs)
+    tf_keras.layers.BatchNormalization = _PatchedBN
     for _sub in ["", "layers", "backend", "models", "initializers", "regularizers",
                  "constraints", "activations", "utils", "optimizers", "losses", "metrics"]:
         _m = f"keras.{_sub}" if _sub else "keras"
         sys.modules[_m] = getattr(tf_keras, _sub) if _sub else tf_keras
-    try:
-        from tf_keras.src.engine.keras_tensor import KerasTensor as _KT
-        if not hasattr(_KT, "get_shape"):
-            _KT.get_shape = lambda self: self.shape
-    except Exception:
-        pass
+    for _kt_path in ("tf_keras.src.engine.keras_tensor", "tf_keras.engine.keras_tensor"):
+        try:
+            _kt = __import__(_kt_path, fromlist=["KerasTensor"]).KerasTensor
+            if not hasattr(_kt, "get_shape"):
+                _kt.get_shape = lambda self: self.shape
+        except Exception:
+            pass
 except ImportError:
     pass
 _script = sys.argv[1]
@@ -89,6 +96,18 @@ def install_synthseg_compat_shims() -> None:
     # 2) Redirect bare `import keras` (Keras 3 on Colab) to legacy Keras 2 (`tf_keras`)
     try:
         import tf_keras
+
+        # Match FreeSurfer mri_synthseg fix: fused=False on 5D 3D-UNet BatchNormalization under TF_USE_LEGACY_KERAS
+        orig_bn = tf_keras.layers.BatchNormalization
+        if not getattr(orig_bn, "_synthseg_fused_patched", False):
+            class _PatchedBatchNormalization(orig_bn):
+                _synthseg_fused_patched = True
+
+                def __init__(self, *args, **kwargs):
+                    kwargs.setdefault("fused", False)
+                    super().__init__(*args, **kwargs)
+
+            tf_keras.layers.BatchNormalization = _PatchedBatchNormalization
 
         for sub in [
             "",
@@ -433,9 +452,11 @@ def run_cohort_mode(
         except Exception as exc:
             if engine == "python":
                 raise
+            import traceback
             print(
                 f"[02_run_synthseg] In-process loader unavailable ({exc}); "
-                "falling back to per-scan subprocess mode."
+                "falling back to per-scan subprocess mode.\n"
+                + traceback.format_exc()
             )
             active_engine = "subprocess"
 
