@@ -109,10 +109,11 @@ def _safe_read_csv(path: Path) -> pd.DataFrame:
 
 def make_figure1_atrophy_yardstick(tables_dir: Path, fig_dir: Path) -> None:
     ys = _safe_read_csv(tables_dir / "atrophy_yardstick_summary.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 6.2), sharey=True)
+    slopes_df = _safe_read_csv(tables_dir / "ixi_normative_slopes.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 6.4), sharey=True)
 
     source_specs = [
-        ("noise_on_harmony", "Noise-Years (95% RC)", OKABE_ITO["gray"], "o", -0.28),
+        ("noise_on_harmony", "Noise-Years (ON-Harmony 95% RC)", OKABE_ITO["gray"], "o", -0.28),
         ("vendor_3t_on_harmony", "3T Cross-Vendor (ON-Harmony)", OKABE_ITO["blue"], "s", -0.14),
         ("fthp_116_sd", "116-Scanner Spread (FTHP 1 SD)", OKABE_ITO["green"], "^", 0.00),
         ("motion_hm1", "Mild Head Motion (MR-ART HM1)", OKABE_ITO["orange"], "D", 0.14),
@@ -133,6 +134,7 @@ def make_figure1_atrophy_yardstick(tables_dir: Path, fig_dir: Path) -> None:
         ax.grid(axis="x", linestyle=":", alpha=0.45, zorder=0)
 
         sub_m = ys[ys["model"] == model_key] if not ys.empty else pd.DataFrame()
+        plotted_regions: set[str] = set()
         if sub_m.empty:
             ax.text(0.5, 0.5, f"No data for {model_key}", transform=ax.transAxes, ha="center", va="center")
         else:
@@ -144,12 +146,15 @@ def make_figure1_atrophy_yardstick(tables_dir: Path, fig_dir: Path) -> None:
                     if row.empty or pd.isna(row["estimate_years"].iloc[0]):
                         continue
                     est = float(row["estimate_years"].iloc[0])
+                    if not np.isfinite(est):
+                        continue
                     lo = float(row["ci_lo_years"].iloc[0]) if pd.notna(row["ci_lo_years"].iloc[0]) else est
                     hi = float(row["ci_hi_years"].iloc[0]) if pd.notna(row["ci_hi_years"].iloc[0]) else est
                     xs.append(est)
                     ys_plot.append(yp + y_off)
                     xerr_lo.append(max(est - lo, 0.0))
                     xerr_hi.append(max(hi - est, 0.0))
+                    plotted_regions.add(reg)
                 if xs:
                     ax.errorbar(
                         xs,
@@ -165,6 +170,34 @@ def make_figure1_atrophy_yardstick(tables_dir: Path, fig_dir: Path) -> None:
                         markeredgewidth=0.5,
                         label=src_lbl,
                         zorder=4,
+                    )
+
+            # Annotate any structure masked due to flat/non-significant IXI 50-80y aging slope
+            x_lo_cur, x_hi_cur = ax.get_xlim()
+            x_mid = x_lo_cur + 0.52 * (x_hi_cur - x_lo_cur)
+            for reg, yp in zip(FIG1_REGIONS, y_pos):
+                if reg not in plotted_regions:
+                    p_txt = "n.s."
+                    if not slopes_df.empty:
+                        sr = slopes_df[
+                            (slopes_df["model"] == model_key)
+                            & (slopes_df["region"] == reg)
+                            & (slopes_df["norm_mode"] == "raw")
+                            & (slopes_df["age_arm"] == "ages_50_86")
+                            & (slopes_df["site_scope"] == "ALL_ADJUSTED")
+                        ]
+                        if not sr.empty and pd.notna(sr["linear_slope_p"].iloc[0]):
+                            p_txt = f"p = {float(sr['linear_slope_p'].iloc[0]):.2f}, n.s."
+                    ax.text(
+                        x_mid,
+                        yp,
+                        f"Flat IXI 50–80y slope ({p_txt}) — years omitted",
+                        ha="center",
+                        va="center",
+                        fontsize=8.2,
+                        style="italic",
+                        color="#666666",
+                        bbox=dict(boxstyle="round,pad=0.25", facecolor="#F7F7F7", edgecolor="#DDDDDD"),
                     )
 
         ax.set_title(panel_title, loc="left", pad=8)
@@ -212,16 +245,28 @@ def make_figure2_vendor_bias_matrix(tables_dir: Path, fig_dir: Path) -> None:
         ("synthseg_robust", "etiv_res", "D. SynthSeg 2.0 --robust — eTIV-Normalized"),
     ]
 
-    fig, axes = plt.subplots(2, 2, figsize=(10.2, 8.6))
-    # Shared symmetric color scale across panels for honest visual comparison
-    hipp_mat = mat[mat["region"] == "bilateral_hippocampus"] if not mat.empty else pd.DataFrame()
-    vmax = 5.0
+    fig, axes = plt.subplots(
+        2, 2, figsize=(10.8, 8.8), gridspec_kw={"wspace": 0.34, "hspace": 0.34}
+    )
+    # Scope symmetric color scale strictly to the 4 displayed SynthSeg panels for rich visual contrast
+    displayed_models = {p[0] for p in panels}
+    displayed_norms = {p[1] for p in panels}
+    hipp_mat = (
+        mat[
+            (mat["region"] == "bilateral_hippocampus")
+            & (mat["model"].isin(displayed_models))
+            & (mat["norm_mode"].isin(displayed_norms))
+        ]
+        if not mat.empty
+        else pd.DataFrame()
+    )
+    vmax = 4.5
     if not hipp_mat.empty and hipp_mat["mean_scanner_years"].notna().any():
         obs_max = float(np.nanmax(np.abs(hipp_mat["mean_scanner_years"].to_numpy(dtype=float))))
-        vmax = max(2.0, min(np.ceil(obs_max * 1.15), 25.0))
+        vmax = max(2.5, min(np.ceil(obs_max * 1.2 * 2.0) / 2.0, 12.0))
 
     im_ref = None
-    for ax, (model_key, norm_mode, title) in zip(axes.ravel(), panels):
+    for idx_p, (ax, (model_key, norm_mode, title)) in enumerate(zip(axes.ravel(), panels)):
         grid = np.full((len(vendors), len(vendors)), np.nan)
         annot_grid = [["" for _ in vendors] for _ in vendors]
         np.fill_diagonal(grid, 0.0)
@@ -255,7 +300,7 @@ def make_figure2_vendor_bias_matrix(tables_dir: Path, fig_dir: Path) -> None:
         ax.set_yticklabels(vendors)
         ax.set_xlabel("Follow-Up Vendor (To)")
         ax.set_ylabel("Baseline Vendor (From)")
-        ax.set_title(title, fontsize=9.8, pad=7)
+        ax.set_title(title, fontsize=9.8, pad=8)
 
         for i in range(len(vendors)):
             for j in range(len(vendors)):
@@ -267,20 +312,20 @@ def make_figure2_vendor_bias_matrix(tables_dir: Path, fig_dir: Path) -> None:
                     annot_grid[i][j] or "—",
                     ha="center",
                     va="center",
-                    fontsize=8.2,
+                    fontsize=8.4,
                     fontweight="bold" if i != j else "normal",
                     color=txt_col,
                 )
 
     if im_ref is not None:
-        cbar = fig.colorbar(im_ref, ax=axes.ravel().tolist(), shrink=0.82, pad=0.03)
-        cbar.set_label("Signed Bilateral Hippocampus Scanner-Years\n(+ = Apparent Accelerated Atrophy)", fontsize=9)
+        cbar = fig.colorbar(im_ref, ax=axes.ravel().tolist(), shrink=0.80, pad=0.04)
+        cbar.set_label("Signed Bilateral Hippocampus Scanner-Years\n(+ = Apparent Accelerated Atrophy; * FDR q < 0.05)", fontsize=9)
 
     fig.suptitle(
         "Figure 2. 3T Cross-Vendor Bias Matrix (ON-Harmony): Raw vs. eTIV-Normalized & Standard vs. --robust",
         fontsize=11.2,
         fontweight="bold",
-        y=0.99,
+        y=0.98,
     )
     save_dual(fig, fig_dir / "fig2_vendor_bias_matrix")
 
@@ -331,7 +376,6 @@ def make_figure3_normative_decision_flips(tables_dir: Path, fig_dir: Path) -> No
         else pd.DataFrame()
     )
     if not t_sub.empty:
-        # Plot up to 60 real paired arrows (prioritizing decision-flipping trajectories)
         t_sub = t_sub.copy()
         t_sub["age_plot"] = t_sub["age"].fillna(70.0)
         t_sub["flipped_15"] = (t_sub["z_baseline"] <= -1.5) != (t_sub["z_perturbed"] <= -1.5)
@@ -404,11 +448,11 @@ def make_figure3_normative_decision_flips(tables_dir: Path, fig_dir: Path) -> No
         for bars in (b1, b2):
             for bar in bars:
                 h = bar.get_height()
-                ax_r.text(bar.get_x() + bar.get_width() / 2, h + 0.6, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.8)
+                ax_r.text(bar.get_x() + bar.get_width() / 2, h + 0.3, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.8)
         ax_r.set_xticks(x)
         ax_r.set_xticklabels([s.replace(" (", "\n(") for s in sources], fontsize=8)
         ax_r.set_ylabel("Subjects Crossing z ≤ -1.5 Cutoff (%)")
-        ax_r.set_ylim(0, max(max(raw_vals + etiv_vals, default=10.0) * 1.25, 10.0))
+        ax_r.set_ylim(0, max(max(raw_vals + etiv_vals, default=10.0) * 1.35, 6.0))
         ax_r.legend(frameon=True, facecolor="white")
         ax_r.grid(axis="y", linestyle=":", alpha=0.45)
     else:
@@ -432,7 +476,7 @@ def make_figure3_normative_decision_flips(tables_dir: Path, fig_dir: Path) -> No
 
 def make_figure4_silent_failure_audit(tables_dir: Path, fig_dir: Path) -> None:
     scan_df = _safe_read_csv(tables_dir / "silent_failure_scan_level.csv")
-    fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(12.6, 5.4), gridspec_kw={"width_ratios": [1.3, 1.0]})
+    fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(12.8, 5.5), gridspec_kw={"width_ratios": [1.3, 1.0]})
 
     sub = (
         scan_df[
@@ -448,20 +492,34 @@ def make_figure4_silent_failure_audit(tables_dir: Path, fig_dir: Path) -> None:
     ax_l.axvline(0.65, color=OKABE_ITO["black"], ls=":", lw=1.2, label="SynthSeg QC = 0.65 Reference")
 
     if not sub.empty and "qc_mean" in sub.columns:
-        max_y = max(float(sub["abs_atrophy_years"].dropna().max()) * 1.12, 6.0) if sub["abs_atrophy_years"].notna().any() else 6.0
-        ax_l.axvspan(0.65, 1.02, ymin=min(3.0 / max_y, 0.95), ymax=1.0, color=OKABE_ITO["vermilion"], alpha=0.09)
-        ax_l.text(0.83, max_y * 0.92, "Silent Failure Zone\n(QC ≥ 0.65 & |Drift| ≥ 3y)", ha="center", va="top", fontsize=7.8, color="#992200", fontweight="bold")
+        valid_sub = sub.dropna(subset=["qc_mean", "abs_atrophy_years"]).copy()
+        obs_max_y = float(valid_sub["abs_atrophy_years"].max()) if not valid_sub.empty else 6.0
+        # Cap y-axis cleanly at 20y when extreme outliers (>24y) exist, marking clipped outliers at top edge
+        y_cap = 20.0 if obs_max_y > 24.0 else max(obs_max_y * 1.15, 6.0)
+        n_clipped = int((valid_sub["abs_atrophy_years"] > y_cap).sum())
+
+        ax_l.axvspan(0.65, 1.02, ymin=min(3.0 / y_cap, 0.95), ymax=1.0, color=OKABE_ITO["vermilion"], alpha=0.09)
+        ax_l.text(
+            0.835,
+            y_cap * 0.93,
+            "Silent Failure Zone\n(QC ≥ 0.65 & |Drift| ≥ 3y)",
+            ha="center",
+            va="top",
+            fontsize=8.0,
+            color="#992200",
+            fontweight="bold",
+        )
 
         # ON-Harmony scanner swaps
-        oh_s = sub[sub["source"] == "on_harmony_scanner_swap"].dropna(subset=["qc_mean", "abs_atrophy_years"])
+        oh_s = valid_sub[valid_sub["source"] == "on_harmony_scanner_swap"]
         if not oh_s.empty:
             ax_l.scatter(
                 oh_s["qc_mean"],
-                oh_s["abs_atrophy_years"],
+                oh_s["abs_atrophy_years"].clip(upper=y_cap - 0.4),
                 s=28,
                 marker="s",
                 color=OKABE_ITO["blue"],
-                alpha=0.72,
+                alpha=0.75,
                 edgecolors="white",
                 linewidths=0.4,
                 label="ON-Harmony 3T Swap",
@@ -469,48 +527,73 @@ def make_figure4_silent_failure_audit(tables_dir: Path, fig_dir: Path) -> None:
             )
 
         # MR-ART colored by clinical artefact score 1/2/3
-        ma_s = sub[sub["source"] == "mr_art_head_motion"].dropna(subset=["qc_mean", "abs_atrophy_years"])
+        ma_s = valid_sub[valid_sub["source"] == "mr_art_head_motion"]
         score_styles = [
             (1, "MR-ART Score 1 (Clean)", OKABE_ITO["green"], "o"),
             (2, "MR-ART Score 2 (Mild)", OKABE_ITO["orange"], "^"),
             (3, "MR-ART Score 3 (Severe)", OKABE_ITO["vermilion"], "D"),
         ]
         for sc_val, lbl, col, mk in score_styles:
-            if "clinical_artefact_score" in ma_s.columns:
-                g = ma_s[ma_s["clinical_artefact_score"].round() == sc_val]
-            else:
-                g = pd.DataFrame()
+            g = ma_s[ma_s["clinical_artefact_score"].round() == sc_val] if "clinical_artefact_score" in ma_s.columns else pd.DataFrame()
             if not g.empty:
-                ax_l.scatter(
-                    g["qc_mean"],
-                    g["abs_atrophy_years"],
-                    s=32,
-                    marker=mk,
-                    color=col,
-                    alpha=0.80,
-                    edgecolors="white",
-                    linewidths=0.4,
-                    label=lbl,
-                    zorder=5,
-                )
-        ax_l.set_ylim(0, max_y)
-        ax_l.set_xlim(min(0.4, float(sub["qc_mean"].min()) - 0.03) if sub["qc_mean"].notna().any() else 0.4, 1.02)
+                in_bounds = g[g["abs_atrophy_years"] <= y_cap]
+                clipped = g[g["abs_atrophy_years"] > y_cap]
+                if not in_bounds.empty:
+                    ax_l.scatter(
+                        in_bounds["qc_mean"],
+                        in_bounds["abs_atrophy_years"],
+                        s=32,
+                        marker=mk,
+                        color=col,
+                        alpha=0.80,
+                        edgecolors="white",
+                        linewidths=0.4,
+                        label=lbl,
+                        zorder=5,
+                    )
+                if not clipped.empty:
+                    ax_l.scatter(
+                        clipped["qc_mean"],
+                        np.full(len(clipped), y_cap - 0.5),
+                        s=48,
+                        marker="^",
+                        color=col,
+                        edgecolors="#1A1A1A",
+                        linewidths=0.7,
+                        zorder=6,
+                    )
+
+        if n_clipped > 0:
+            ax_l.text(
+                0.56,
+                y_cap - 1.3,
+                f"▲ {n_clipped} Score-3 outliers >{y_cap:.0f}y (max {obs_max_y:.0f}y)",
+                ha="left",
+                va="top",
+                fontsize=7.6,
+                color="#7A2200",
+                style="italic",
+            )
+
+        ax_l.set_ylim(0, y_cap)
+        ax_l.set_xlim(min(0.55, float(valid_sub["qc_mean"].min()) - 0.03), 0.94)
     else:
         ax_l.text(0.5, 0.5, "No QC scan-level data available", transform=ax_l.transAxes, ha="center", va="center")
 
     ax_l.set_title("A. SynthSeg --qc Score vs. Volumetric Drift Magnitude", loc="left")
     ax_l.set_xlabel("SynthSeg 2.0 Automated QC Score (Mean)")
     ax_l.set_ylabel("|Scanner-Years| or |Motion-Years| (Hippocampus)")
-    ax_l.legend(loc="upper left", frameon=True, facecolor="white", fontsize=7.4)
+    ax_l.legend(loc="center left", frameon=True, facecolor="white", framealpha=0.92, fontsize=7.4)
     ax_l.grid(linestyle=":", alpha=0.4)
 
     # Panel B: Empirical ROC Curves for Detecting |Drift| >= 3.0 Years
     ax_r.plot([0, 1], [0, 1], color="#888888", ls="--", lw=1.0, label="Chance (AUC = 0.50)")
     roc_specs = [
-        ("mr_art_head_motion", "qc_mean", -1.0, "SynthSeg --qc (MR-ART Motion)", OKABE_ITO["vermilion"], "-"),
-        ("on_harmony_scanner_swap", "qc_mean", -1.0, "SynthSeg --qc (ON-Harmony Swap)", OKABE_ITO["blue"], "--"),
+        ("mr_art_head_motion", "mriqc_cnr", -1.0, "MRIQC CNR (MR-ART Motion)", OKABE_ITO["black"], "-"),
         ("mr_art_head_motion", "mriqc_cjv", +1.0, "MRIQC CJV (MR-ART Motion)", OKABE_ITO["green"], "-."),
         ("mr_art_head_motion", "mriqc_efc", +1.0, "MRIQC EFC (MR-ART Motion)", OKABE_ITO["purple"], ":"),
+        ("mr_art_head_motion", "qc_mean", -1.0, "SynthSeg --qc (MR-ART Motion)", OKABE_ITO["vermilion"], "-"),
+        ("on_harmony_scanner_swap", "qc_mean", -1.0, "SynthSeg --qc (ON-Harmony Swap)", OKABE_ITO["blue"], "--"),
     ]
     plotted_any_roc = False
     for src_key, col_name, sign_dir, lbl, col, ls in roc_specs:
@@ -534,7 +617,7 @@ def make_figure4_silent_failure_audit(tables_dir: Path, fig_dir: Path) -> None:
     ax_r.set_ylabel("True Positive Rate (Sensitivity)")
     ax_r.set_xlim(-0.02, 1.02)
     ax_r.set_ylim(-0.02, 1.02)
-    ax_r.legend(loc="lower right", frameon=True, facecolor="white", fontsize=7.5)
+    ax_r.legend(loc="lower right", frameon=True, facecolor="white", fontsize=7.4)
     ax_r.grid(linestyle=":", alpha=0.4)
 
     fig.suptitle(
@@ -614,7 +697,7 @@ def generate_latex_tables(tables_dir: Path) -> None:
         hipp_ys = ys[ys["region"] == "bilateral_hippocampus"].copy()
         for _, r in hipp_ys.iterrows():
             m_lbl = str(r["model"]).replace("_", r"\_")
-            s_lbl = str(r["source_category"]).replace("%", r"\%")
+            s_lbl = str(r["source_category"]).replace("_", r"\_").replace("%", r"\%")
             yr_str = _fmt_val_ci(r["estimate_years"], r["ci_lo_years"], r["ci_hi_years"], decimals=2)
             mci_str = f"{float(r['mci_equiv_years']):.2f}" if pd.notna(r["mci_equiv_years"]) else "--"
 

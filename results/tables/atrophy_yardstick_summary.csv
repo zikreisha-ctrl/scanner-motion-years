@@ -1,0 +1,127 @@
+source_category,source_key,model,region,norm_mode,estimate_years,ci_lo_years,ci_hi_years,mci_equiv_years,n_units
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,fastsurfer_segonly,bilateral_hippocampus,raw,7.63238176289095,6.330438341597297,10.766462149130383,0.8696116251520184,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,fastsurfer_segonly,bilateral_amygdala,raw,10.45754997195877,8.68477272262522,12.872722520613674,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,fastsurfer_segonly,bilateral_thalamus,raw,5.403174288865423,4.330842912099726,6.467071291099834,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,fastsurfer_segonly,bilateral_caudate,raw,,,,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,fastsurfer_segonly,bilateral_lateral_ventricles,raw,0.9265719051644653,0.7180296805393259,1.0000797425468626,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,fastsurfer_segonly,cerebral_cortex,raw,8.584565574026593,7.240983962633478,11.037172177987951,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,fastsurfer_segonly,cerebral_white_matter,raw,6.246085473175501,5.642049816333847,8.63308957639896,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_robust,bilateral_hippocampus,raw,4.6247731595334995,3.8920863395764185,5.444490167697382,0.7126420507951573,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_robust,bilateral_amygdala,raw,10.059667288521599,7.430489934081392,11.063796483107481,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_robust,bilateral_thalamus,raw,4.687145541530279,3.84184108304414,5.330140971696431,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_robust,bilateral_caudate,raw,8.712177244345405,7.3200807352851545,12.371721105622688,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_robust,bilateral_lateral_ventricles,raw,0.8214016707645088,0.6256316112376458,0.9031811960023599,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_robust,cerebral_cortex,raw,6.207051743453385,5.410674481149818,8.534287362255682,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_robust,cerebral_white_matter,raw,4.120967614169697,3.6810749560331617,6.386423685421508,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_standard,bilateral_hippocampus,raw,4.632257491313651,3.8685666328579305,6.804514188932537,0.6563829667455946,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_standard,bilateral_amygdala,raw,9.261424419079024,7.539466762288357,11.607945071733983,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_standard,bilateral_thalamus,raw,7.498229711154063,5.983401839813064,10.00691134077613,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_standard,bilateral_caudate,raw,8.92119035589694,6.7498912958981485,12.089913259236603,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_standard,bilateral_lateral_ventricles,raw,0.8407438303321305,0.6610064952890878,0.9530896023343882,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_standard,cerebral_cortex,raw,6.533562423993193,5.842901588176989,9.495517377103273,,33
+Noise-Years (ON_HARMONY 95% RC),noise_on_harmony,synthseg_standard,cerebral_white_matter,raw,4.336601741583496,4.18044102023423,6.146090911763337,,33
+Noise-Years (FTHP 95% RC),noise_fthp,fastsurfer_segonly,bilateral_hippocampus,raw,3.466441682421336,2.931915108811109,3.690085950337651,0.44343913917446115,113
+Noise-Years (FTHP 95% RC),noise_fthp,fastsurfer_segonly,bilateral_amygdala,raw,7.150145590221649,6.200412852673636,7.777804738752091,,113
+Noise-Years (FTHP 95% RC),noise_fthp,fastsurfer_segonly,bilateral_thalamus,raw,2.800081087879691,2.3954733490522178,3.2570315837595247,,113
+Noise-Years (FTHP 95% RC),noise_fthp,fastsurfer_segonly,bilateral_caudate,raw,,,,,113
+Noise-Years (FTHP 95% RC),noise_fthp,fastsurfer_segonly,bilateral_lateral_ventricles,raw,0.39774792897515704,0.31066280879463454,0.577898550962993,,113
+Noise-Years (FTHP 95% RC),noise_fthp,fastsurfer_segonly,cerebral_cortex,raw,4.8102958882484055,3.9394959595964534,5.694076257469979,,113
+Noise-Years (FTHP 95% RC),noise_fthp,fastsurfer_segonly,cerebral_white_matter,raw,3.6921292807770403,2.8822886649723296,4.410429550639854,,113
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_robust,bilateral_hippocampus,raw,3.3736611442009896,2.990907903612448,3.5566131309655145,0.5751369619157675,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_robust,bilateral_amygdala,raw,8.662263920136716,7.883750243686339,9.160503750325137,,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_robust,bilateral_thalamus,raw,4.462141518987681,4.011152006261122,4.773898719289147,,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_robust,bilateral_caudate,raw,6.246614525276095,5.747083610814977,6.727442395114534,,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_robust,bilateral_lateral_ventricles,raw,0.31348776663730793,0.27718414699144966,0.34741629677869,,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_robust,cerebral_cortex,raw,4.140448121601313,2.8108462335761284,5.132457862844731,,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_robust,cerebral_white_matter,raw,2.1834182275808667,1.416116803565263,2.8676719097853263,,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_standard,bilateral_hippocampus,raw,3.410179482697577,3.0725528266581232,3.6132620946280714,0.5193263652491973,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_standard,bilateral_amygdala,raw,8.911459630240044,7.925894005762442,9.959258819631781,,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_standard,bilateral_thalamus,raw,5.353138011895729,4.754541692391951,5.614108516449837,,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_standard,bilateral_caudate,raw,7.163303882502113,6.40816974739714,7.783186770375832,,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_standard,bilateral_lateral_ventricles,raw,0.34045888910539224,0.2954313648569861,0.377070347891755,,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_standard,cerebral_cortex,raw,5.284306655360291,4.1564794107111425,6.317752670646237,,132
+Noise-Years (FTHP 95% RC),noise_fthp,synthseg_standard,cerebral_white_matter,raw,2.1273570520519565,1.444444166959544,2.777665794355977,,132
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,fastsurfer_segonly,bilateral_hippocampus,raw,9.30254359004763,6.592760017881646,12.247351964401533,1.0352386302137406,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,fastsurfer_segonly,bilateral_amygdala,raw,8.752648024169803,6.366839292640877,11.590544216816843,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,fastsurfer_segonly,bilateral_thalamus,raw,4.375903287868821,3.403866634063976,5.410230718991887,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,fastsurfer_segonly,bilateral_caudate,raw,,,,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,fastsurfer_segonly,bilateral_lateral_ventricles,raw,0.8160137361008396,0.620283617705992,1.0197109607445238,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,fastsurfer_segonly,cerebral_cortex,raw,9.627085467272973,8.277634706697272,11.088742288403642,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,fastsurfer_segonly,cerebral_white_matter,raw,8.851700298328806,7.330520318839773,10.449390720039473,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_robust,bilateral_hippocampus,raw,3.1415740233948557,2.370657091881506,4.145898341984378,0.48054271276710914,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_robust,bilateral_amygdala,raw,4.023781242730163,3.223613376321037,4.8735120694492755,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_robust,bilateral_thalamus,raw,3.4185023556178105,2.562524018427643,4.319484063729979,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_robust,bilateral_caudate,raw,3.629274840640332,2.7091845738234417,4.797583053707378,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_robust,bilateral_lateral_ventricles,raw,0.4225328100075408,0.30442067925367006,0.5701280294044319,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_robust,cerebral_cortex,raw,7.5494589599964765,6.018233578444609,9.190599207931239,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_robust,cerebral_white_matter,raw,2.5262861269101533,2.2666069486248905,2.7708657275601785,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_standard,bilateral_hippocampus,raw,2.8690222938004193,2.3470064341752623,3.460644397168766,0.4018981461270484,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_standard,bilateral_amygdala,raw,3.6771679784606524,2.7567001703212513,4.664430365945189,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_standard,bilateral_thalamus,raw,4.920092629585443,3.6971893735488055,6.26237871994776,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_standard,bilateral_caudate,raw,3.3615275063959826,2.7531702177689845,3.9818789521003333,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_standard,bilateral_lateral_ventricles,raw,0.41251163253321504,0.31381980400030596,0.5268092077611202,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_standard,cerebral_cortex,raw,3.270509518058122,2.3975007784096323,4.533349415045474,,20
+3T Cross-Vendor Scanner-Years (ON-Harmony),vendor_3t_on_harmony,synthseg_standard,cerebral_white_matter,raw,4.149712749701982,3.849047636653535,4.449947422485174,,20
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,fastsurfer_segonly,bilateral_hippocampus,raw,10.986859754345732,7.821303780823322,15.259784905322128,1.4016752022788501,103
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,fastsurfer_segonly,bilateral_amygdala,raw,12.307699289525726,9.410368139923357,16.115506779230085,,103
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,fastsurfer_segonly,bilateral_thalamus,raw,8.727486761648247,6.2932824026608065,11.990911500917433,,103
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,fastsurfer_segonly,bilateral_caudate,raw,,,,,103
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,fastsurfer_segonly,bilateral_lateral_ventricles,raw,1.1550772988700164,0.8807861447895665,1.4909767351259668,,103
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,fastsurfer_segonly,cerebral_cortex,raw,13.565487321572537,11.440201666205969,15.614665140654406,,103
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,fastsurfer_segonly,cerebral_white_matter,raw,13.430506532727248,10.761196571066707,16.176590816979697,,103
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_robust,bilateral_hippocampus,raw,3.2755886762432205,2.7955731807684074,3.7954123220969205,0.559260457969154,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_robust,bilateral_amygdala,raw,5.328614151609653,4.619954203105286,6.109104339301883,,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_robust,bilateral_thalamus,raw,4.266563154349616,3.6960741624621276,4.813974986050089,,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_robust,bilateral_caudate,raw,5.43120042283936,4.780414736336128,6.214292839854668,,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_robust,bilateral_lateral_ventricles,raw,0.6418230281857914,0.5420410745462116,0.761413073030535,,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_robust,cerebral_cortex,raw,10.010090008397984,8.007551765543862,12.512195368477764,,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_robust,cerebral_white_matter,raw,4.5358001929532525,3.7650253772227633,5.741980288162046,,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_standard,bilateral_hippocampus,raw,4.538242575204661,3.958675770960974,5.181326114380831,0.6921963738706948,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_standard,bilateral_amygdala,raw,8.141859613024767,7.163803511134834,9.011570066868577,,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_standard,bilateral_thalamus,raw,4.2612901451853125,3.665827110353305,4.92220567093415,,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_standard,bilateral_caudate,raw,5.864545273848785,5.1752736790707425,6.575910232510044,,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_standard,bilateral_lateral_ventricles,raw,0.6413015121684557,0.5332301968254248,0.7905650908811495,,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_standard,cerebral_cortex,raw,10.730024857578124,8.833258153005884,13.002394674973882,,116
+116-Scanner Clinical Spread (FTHP 1 SD),fthp_116_sd,synthseg_standard,cerebral_white_matter,raw,4.481287832140398,3.710431477655726,5.644061175289471,,116
+Head Motion HM1 (MR-ART),motion_hm1,fastsurfer_segonly,bilateral_hippocampus,raw,-1.453231315510113,-2.504633045439715,-0.03687330797265156,-0.16358634539656963,141
+Head Motion HM1 (MR-ART),motion_hm1,fastsurfer_segonly,bilateral_amygdala,raw,7.527255933879487,4.863152259514124,11.170382070849225,,141
+Head Motion HM1 (MR-ART),motion_hm1,fastsurfer_segonly,bilateral_thalamus,raw,-1.421091067544178,-2.2737474434689586,-0.6038821006270441,,141
+Head Motion HM1 (MR-ART),motion_hm1,fastsurfer_segonly,bilateral_caudate,raw,,,,,141
+Head Motion HM1 (MR-ART),motion_hm1,fastsurfer_segonly,bilateral_lateral_ventricles,raw,-0.014014368683478893,-0.063432215249229,0.045528092098334125,,141
+Head Motion HM1 (MR-ART),motion_hm1,fastsurfer_segonly,cerebral_cortex,raw,10.028826797846804,7.259111060234227,14.616254455580895,,141
+Head Motion HM1 (MR-ART),motion_hm1,fastsurfer_segonly,cerebral_white_matter,raw,5.851506954196416,3.5601987593986153,8.946157749796438,,141
+Head Motion HM2 (MR-ART),motion_hm2,fastsurfer_segonly,bilateral_hippocampus,raw,-3.3526739953336078,-4.522678081746315,-1.8697312694012491,-0.38408789657677567,147
+Head Motion HM2 (MR-ART),motion_hm2,fastsurfer_segonly,bilateral_amygdala,raw,8.262825707844176,5.979025884744292,10.915920210858681,,147
+Head Motion HM2 (MR-ART),motion_hm2,fastsurfer_segonly,bilateral_thalamus,raw,-2.8686426258027153,-3.6751447705894673,-2.015622382672533,,147
+Head Motion HM2 (MR-ART),motion_hm2,fastsurfer_segonly,bilateral_caudate,raw,,,,,147
+Head Motion HM2 (MR-ART),motion_hm2,fastsurfer_segonly,bilateral_lateral_ventricles,raw,0.01258758549906821,-0.05039966574405245,0.07011797983862658,,147
+Head Motion HM2 (MR-ART),motion_hm2,fastsurfer_segonly,cerebral_cortex,raw,12.542856565149336,9.305858689713597,17.410638870362053,,147
+Head Motion HM2 (MR-ART),motion_hm2,fastsurfer_segonly,cerebral_white_matter,raw,15.626388791301714,12.397417585493043,19.665852398471213,,147
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_robust,bilateral_hippocampus,raw,2.0996037280229,1.4308011382225605,2.973411782074728,0.32006695303627825,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_robust,bilateral_amygdala,raw,6.102597581491405,4.228454474186089,8.490538860303863,,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_robust,bilateral_thalamus,raw,-1.1050226633640738,-1.550379287755935,-0.6590291625795552,,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_robust,bilateral_caudate,raw,2.1052211629041317,1.23067848847769,3.264488514660148,,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_robust,bilateral_lateral_ventricles,raw,-0.042469923676925925,-0.08898684174877025,0.007018895082098693,,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_robust,cerebral_cortex,raw,5.201195822665677,4.213869822686068,6.602481510275062,,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_robust,cerebral_white_matter,raw,2.119056859445994,1.33598478036988,3.250761432387994,,141
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_robust,bilateral_hippocampus,raw,3.449095383403712,2.6769622142431353,4.395765982487793,0.5207094564725591,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_robust,bilateral_amygdala,raw,9.767104564016194,7.743772481357284,12.349066754089717,,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_robust,bilateral_thalamus,raw,-2.0317857866260027,-2.956006274852942,-1.2178752581811993,,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_robust,bilateral_caudate,raw,4.975401563471219,3.7867840517583087,6.33109887567304,,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_robust,bilateral_lateral_ventricles,raw,-0.08747659266638186,-0.13493112968057455,-0.03465737049973512,,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_robust,cerebral_cortex,raw,5.942108245607231,4.787038387309841,7.61585756634864,,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_robust,cerebral_white_matter,raw,3.584594946343726,2.6154517483529265,5.074993327438265,,147
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_standard,bilateral_hippocampus,raw,1.3489503145467452,0.5539400645568652,2.4427326206832594,0.19569828459193345,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_standard,bilateral_amygdala,raw,9.622022946448203,6.795176082590015,13.661225259280775,,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_standard,bilateral_thalamus,raw,-1.1707659383740907,-2.4156509158819937,0.9958057057876983,,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_standard,bilateral_caudate,raw,2.3766675317891126,-0.9566842870042188,10.287434463295336,,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_standard,bilateral_lateral_ventricles,raw,0.29034000485395467,0.18444264875613692,0.3887481808301381,,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_standard,cerebral_cortex,raw,11.500488195738285,9.258036816588321,15.128602768652565,,141
+Head Motion HM1 (MR-ART),motion_hm1,synthseg_standard,cerebral_white_matter,raw,1.2722915241860524,-0.07923726033257539,3.6881349377133934,,141
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_standard,bilateral_hippocampus,raw,0.43719681081600953,-0.7800147776470292,2.420607280269007,0.04256135230165871,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_standard,bilateral_amygdala,raw,11.472992940949537,8.01033390777053,16.5475843032017,,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_standard,bilateral_thalamus,raw,-4.690051295181931,-5.892789365781558,-3.4276088346189684,,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_standard,bilateral_caudate,raw,5.3392999530869885,1.8643099237438923,12.210030306348868,,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_standard,bilateral_lateral_ventricles,raw,0.3403560391327616,0.1923137030272192,0.46199138837208903,,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_standard,cerebral_cortex,raw,14.484958963243491,11.642102515212054,19.441762990073222,,147
+Head Motion HM2 (MR-ART),motion_hm2,synthseg_standard,cerebral_white_matter,raw,3.328118775673044,1.5099261465560678,6.807888712032553,,147

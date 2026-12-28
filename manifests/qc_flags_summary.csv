@@ -1,0 +1,6 @@
+cohort,n_scans,total_size_gb,median_voxel_vol_mm3,max_scl_slope,unique_axcodes,flag_load_failed,flag_bad_ndim,flag_nan_inf,flag_high_anisotropy,flag_high_zero_frac,flag_missing_xform,flag_high_scl_slope,flag_philips_scl_slope_40_130,flag_on_harmony_philips_quirk,eligible_for_inference
+fthp,557,17.1077,0.9537,10.167521476745605,LAS;LSP;PIR;PSR,0,0,0,18,0,0,3,0,0,557
+ixi,581,4.5079,1.0547,3.9008500576019287,PSR,0,0,0,0,0,0,0,0,0,581
+mr_art,436,4.2147,1.0,0.0316929891705513,RAS,0,0,0,0,0,0,0,0,0,436
+on_harmony,165,1.4104,1.0,1.0,RAS,0,0,0,0,0,0,0,0,0,165
+ALL,1739,27.2407,1.0,10.167521476745605,LAS;LSP;PIR;PSR;RAS,0,0,0,18,0,0,3,0,0,1739

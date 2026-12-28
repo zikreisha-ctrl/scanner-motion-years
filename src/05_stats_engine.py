@@ -85,14 +85,17 @@ def clustered_bc_bootstrap_ci(
     grouped = [grp[value_col].to_numpy(dtype=float) for _, grp in sub.groupby(cluster_col, sort=False)]
     rng = np.random.default_rng(seed)
 
-    # Vectorized fast path when every cluster has size 1 (most paired subject-level tables)
-    if all(len(g) == 1 for g in grouped):
+    # Exact vectorized fast paths
+    if stat_fn is np.mean:
+        c_sums = np.array([float(g.sum()) for g in grouped], dtype=float)
+        c_cnts = np.array([float(g.size) for g in grouped], dtype=float)
+        idx = rng.integers(0, n_clusters, size=(n_boot, n_clusters))
+        boot_stats = c_sums[idx].sum(axis=1) / c_cnts[idx].sum(axis=1)
+    elif all(len(g) == 1 for g in grouped):
         arr = np.array([g[0] for g in grouped], dtype=float)
         idx = rng.integers(0, n_clusters, size=(n_boot, n_clusters))
         samples = arr[idx]
-        if stat_fn is np.mean:
-            boot_stats = samples.mean(axis=1)
-        elif stat_fn is np.median:
+        if stat_fn is np.median:
             boot_stats = np.median(samples, axis=1)
         elif stat_fn is np.std:
             boot_stats = samples.std(axis=1, ddof=1)
@@ -396,10 +399,12 @@ def fit_ixi_normative_models(
                                 a_cov.append("C(site_clean)")
                             a_cov_str = (" + " + " + ".join(a_cov)) if a_cov else ""
                             anch_mod = smf.ols(f"y ~ age_c{a_cov_str}", data=sub_50_80).fit()
-                            anchor_slope_50_80 = float(anch_mod.params.get("age_c", quad_slope_50_80))
+                            anchor_slope_raw = float(anch_mod.params.get("age_c", quad_slope_50_80))
+                            anchor_slope_p = float(anch_mod.pvalues.get("age_c", np.nan))
                             anchor_mean_65 = float(sub_50_80["y"].mean())
                         else:
-                            anchor_slope_50_80 = quad_slope_50_80
+                            anchor_slope_raw = quad_slope_50_80
+                            anchor_slope_p = lin_p
                             anchor_mean_65 = mean_y_65
 
                         # Site- & sex-marginalized quadratic curve parameters for clean z-score evaluation
@@ -428,9 +433,20 @@ def fit_ixi_normative_models(
 
                         resid_sd = float(np.std(quad_mod.resid, ddof=max(1, int(quad_mod.df_model) + 1)))
                         dir_atrophy = int(r_info["direction_atrophy"])
+                        # Never divide by a statistically flat or biologically inverted 50-80y slope
+                        anchor_slope_valid = bool(
+                            np.isfinite(anchor_slope_raw)
+                            and abs(anchor_slope_raw) > 1e-6
+                            and (dir_atrophy == 0 or (dir_atrophy * anchor_slope_raw > 0))
+                            and (not np.isfinite(anchor_slope_p) or anchor_slope_p < 0.05)
+                        )
+                        anchor_slope_50_80 = anchor_slope_raw if anchor_slope_valid else np.nan
                         # Sign-oriented z-score: negative z = worse atrophy (smaller parenchyma / larger ventricles)
                         normative_lookup[(model, region, norm_mode)] = {
                             "anchor_slope_50_80": anchor_slope_50_80,
+                            "anchor_slope_raw_50_80": anchor_slope_raw,
+                            "anchor_slope_p": anchor_slope_p,
+                            "anchor_slope_valid": anchor_slope_valid,
                             "anchor_mean_65": anchor_mean_65,
                             "resid_sd": resid_sd,
                             "direction_atrophy": dir_atrophy,
@@ -1439,17 +1455,28 @@ def evaluate_qc_roc(
     spec = float(1.0 - fpr[best_i])
     thr = float(thresholds[best_i])
 
-    # Bootstrap CI for AUC
+    # Vectorized tie-aware Mann-Whitney U ROC-AUC bootstrap (exact match to roc_auc_score, ~100x faster)
     rng = np.random.default_rng(seed)
-    aucs = []
     n = yt.size
-    for _ in range(min(n_boot, 1000)):
-        idx = rng.integers(0, n, size=n)
-        if np.unique(yt[idx]).size < 2:
-            continue
-        aucs.append(float(roc_auc_score(yt[idx], ys[idx])))
-    ci_lo = float(np.percentile(aucs, 2.5)) if len(aucs) >= 20 else np.nan
-    ci_hi = float(np.percentile(aucs, 97.5)) if len(aucs) >= 20 else np.nan
+    n_b = min(n_boot, 1000)
+    idx = rng.integers(0, n, size=(n_b, n))
+    yt_b = yt[idx]
+    ys_b = ys[idx]
+    n1 = yt_b.sum(axis=1)
+    valid_b = (n1 > 0) & (n1 < n)
+    if int(valid_b.sum()) >= 20:
+        yt_v = yt_b[valid_b]
+        ys_v = ys_b[valid_b]
+        n1_v = n1[valid_b].astype(float)
+        n0_v = float(n) - n1_v
+        ranks = stats.rankdata(ys_v, axis=1)
+        rank_sum_pos = (ranks * yt_v).sum(axis=1)
+        aucs = (rank_sum_pos - n1_v * (n1_v + 1.0) / 2.0) / (n1_v * n0_v)
+        ci_lo = float(np.percentile(aucs, 2.5))
+        ci_hi = float(np.percentile(aucs, 97.5))
+    else:
+        ci_lo = np.nan
+        ci_hi = np.nan
 
     return {
         "n_eval": int(n),
@@ -1792,6 +1819,14 @@ def run_stats_engine(
         master = pd.read_csv(master_long_path)
 
     primary_keys = [r["key"] for r in regions_cfg]
+    if "fthp_exclude" in master.columns:
+        drop_mask = (master["cohort"] == "fthp") & (
+            pd.to_numeric(master["fthp_exclude"], errors="coerce").fillna(0).astype(int) == 1
+        )
+        n_drop = int(drop_mask.sum())
+        if n_drop > 0:
+            print(f"[05_stats_engine] Excluding {n_drop} FTHP author-flagged rows (fthp_exclude==1: postprocessing-only duplicates / DICOM discrepancy)")
+            master = master[~drop_mask].reset_index(drop=True)
     master, etiv_params = add_etiv_adjusted_columns(master, primary_keys)
 
     print(f"[05_stats_engine] Loaded {len(master)} rows across models={sorted(master['model'].unique().tolist())}, n_boot={n_boot}")

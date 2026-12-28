@@ -1,0 +1,29 @@
+\begin{table}[htbp]
+\centering
+\caption{Primary Bilateral Hippocampal Drift Translated to Healthy Aging-Equivalent Years (IXI 50--80y Anchor), MCI-Equivalent Years, and Clinical Decision-Flip Rates.}
+\label{tab:yardstick}
+\begin{tabular}{llrrr}
+\toprule
+Model & Drift Source & Aging-Equiv. Years (95\% CI) & MCI-Equiv. Years & Flip Rate ($z \le -1.5$) \\
+\midrule
+fastsurfer\_segonly & Noise-Years (ON\_HARMONY 95\% RC) & 7.63 (6.33, 10.77) & 0.87 & -- \\
+synthseg\_robust & Noise-Years (ON\_HARMONY 95\% RC) & 4.62 (3.89, 5.44) & 0.71 & -- \\
+synthseg\_standard & Noise-Years (ON\_HARMONY 95\% RC) & 4.63 (3.87, 6.80) & 0.66 & -- \\
+fastsurfer\_segonly & Noise-Years (FTHP 95\% RC) & 3.47 (2.93, 3.69) & 0.44 & -- \\
+synthseg\_robust & Noise-Years (FTHP 95\% RC) & 3.37 (2.99, 3.56) & 0.58 & -- \\
+synthseg\_standard & Noise-Years (FTHP 95\% RC) & 3.41 (3.07, 3.61) & 0.52 & -- \\
+fastsurfer\_segonly & 3T Cross-Vendor Scanner-Years (ON-Harmony) & 9.30 (6.59, 12.25) & 1.04 & 3.3\% \\
+synthseg\_robust & 3T Cross-Vendor Scanner-Years (ON-Harmony) & 3.14 (2.37, 4.15) & 0.48 & 0.0\% \\
+synthseg\_standard & 3T Cross-Vendor Scanner-Years (ON-Harmony) & 2.87 (2.35, 3.46) & 0.40 & 0.0\% \\
+fastsurfer\_segonly & 116-Scanner Clinical Spread (FTHP 1 SD) & 10.99 (7.82, 15.26) & 1.40 & -- \\
+synthseg\_robust & 116-Scanner Clinical Spread (FTHP 1 SD) & 3.28 (2.80, 3.80) & 0.56 & -- \\
+synthseg\_standard & 116-Scanner Clinical Spread (FTHP 1 SD) & 4.54 (3.96, 5.18) & 0.69 & -- \\
+fastsurfer\_segonly & Head Motion HM1 (MR-ART) & -1.45 (-2.50, -0.04) & -0.16 & 2.1\% \\
+fastsurfer\_segonly & Head Motion HM2 (MR-ART) & -3.35 (-4.52, -1.87) & -0.38 & 1.4\% \\
+synthseg\_robust & Head Motion HM1 (MR-ART) & 2.10 (1.43, 2.97) & 0.32 & 5.7\% \\
+synthseg\_robust & Head Motion HM2 (MR-ART) & 3.45 (2.68, 4.40) & 0.52 & 5.4\% \\
+synthseg\_standard & Head Motion HM1 (MR-ART) & 1.35 (0.55, 2.44) & 0.20 & 2.8\% \\
+synthseg\_standard & Head Motion HM2 (MR-ART) & 0.44 (-0.78, 2.42) & 0.04 & 2.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}

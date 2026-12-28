@@ -503,7 +503,7 @@ def age_col_ok(col: str | None) -> bool:
 
 
 def enrich_fthp(df: pd.DataFrame, raw_dir: Path) -> pd.DataFrame:
-    """Attach FTHP scan dates, scanner IDs, vendor/field metadata, and within-session repeat flags."""
+    """Attach FTHP scan dates/ages, 116 scanner IDs, vendor/field metadata, and within-session repeats."""
     sub = df.copy()
     sub["subject_id"] = sub["rel_path"].apply(
         lambda p: extract_bids_entity(str(p), "sub") or "sub-FTHP01"
@@ -512,43 +512,111 @@ def enrich_fthp(df: pd.DataFrame, raw_dir: Path) -> pd.DataFrame:
     sub["run_id"] = sub["rel_path"].apply(lambda p: extract_bids_entity(str(p), "run"))
     sub["bids_stem"] = sub["rel_path"].apply(lambda p: strip_nifti_ext(Path(str(p)).name))
 
-    # Search for FTHP metadata table(s): scans.tsv, sessions.tsv, or CSV tables
+    # Search for FTHP metadata tables: FTHP_Metadata.xlsx (Kaggle official) + BIDS TSV/CSV fallbacks
     meta_files = (
-        sorted(raw_dir.rglob("*scans*.tsv"))
+        sorted(raw_dir.rglob("*Metadata*.xlsx"))
+        + sorted(raw_dir.rglob("*metadata*.xlsx"))
+        + sorted(raw_dir.rglob("*fthp*.xlsx"))
+        + sorted(raw_dir.rglob("*scans*.tsv"))
         + sorted(raw_dir.rglob("*sessions*.tsv"))
         + sorted(raw_dir.rglob("*metadata*.csv"))
         + sorted(raw_dir.rglob("*fthp*.csv"))
     )
+    # Deduplicate preserving order
+    seen_mf: set[Path] = set()
+    uniq_meta_files = []
+    for mf in meta_files:
+        if mf not in seen_mf:
+            seen_mf.add(mf)
+            uniq_meta_files.append(mf)
+
     date_map: dict[str, Any] = {}
     scanner_map: dict[str, str] = {}
+    site_map: dict[str, str] = {}
+    session_map: dict[str, str] = {}
+    repeat_map: dict[str, str] = {}
     vendor_map: dict[str, str] = {}
     field_map: dict[str, float] = {}
+    age_map: dict[str, float] = {}
+    sex_map: dict[str, str] = {}
+    exclude_map: dict[str, int] = {}
 
-    for mf in meta_files:
+    for mf in uniq_meta_files:
         try:
             mt = _read_tabular_any(mf)
         except Exception:
             continue
-        key_c = _find_col(mt, ["filename", "bids_name", "scan_id", "session_id", "ses"])
+        key_c = _find_col(mt, ["scanID", "scan_id", "filename", "bids_name", "session_id", "ses"])
         date_c = _find_col(mt, ["acq_time", "scan_date", "date", "acquisition_date"])
-        sc_c = _find_col(mt, ["scanner_id", "scanner", "site_id", "site", "device_serial"])
+        sc_c = _find_col(mt, ["scannerID", "scanner_id", "scanner", "device_serial"])
+        site_c = _find_col(mt, ["siteID", "site_id", "site"])
+        ses_c = _find_col(mt, ["sessionID", "session_id", "session"])
+        rep_c = _find_col(mt, ["repeatID", "repeat_id", "run"])
         ven_c = _find_col(mt, ["manufacturer", "vendor"])
-        fld_c = _find_col(mt, ["magnetic_field_strength", "field_strength", "field_strength_t"])
+        fld_c = _find_col(mt, ["fieldStrength", "magnetic_field_strength", "field_strength", "field_strength_t"])
+        age_c = _find_col(mt, ["age"])
+        sex_c = _find_col(mt, ["sex"])
+        exc_c = _find_col(mt, ["exclude"])
         if not key_c:
             continue
+
         for _, r in mt.iterrows():
-            raw_k = str(r[key_c]).strip()
+            raw_val = r[key_c]
+            if pd.isna(raw_val):
+                continue
+            raw_k = str(raw_val).strip()
             keys = {raw_k, strip_nifti_ext(Path(raw_k).name)}
+            # Handle numeric scanID (e.g. 0 or 0.0 -> "0")
+            try:
+                num_k = str(int(float(raw_k)))
+                keys.add(num_k)
+            except (ValueError, TypeError):
+                pass
+
             for k in keys:
                 if date_c and pd.notna(r[date_c]):
                     date_map[k] = r[date_c]
                 if sc_c and pd.notna(r[sc_c]):
-                    scanner_map[k] = str(r[sc_c]).strip()
+                    sc_val = r[sc_c]
+                    try:
+                        scanner_map[k] = f"FTHP_SC{int(float(sc_val)):03d}"
+                    except (ValueError, TypeError):
+                        scanner_map[k] = str(sc_val).strip()
+                if site_c and pd.notna(r[site_c]):
+                    st_val = r[site_c]
+                    try:
+                        site_map[k] = f"FTHP_SITE{int(float(st_val)):03d}"
+                    except (ValueError, TypeError):
+                        site_map[k] = str(st_val).strip()
+                if ses_c and pd.notna(r[ses_c]):
+                    s_val = r[ses_c]
+                    try:
+                        session_map[k] = f"ses-{int(float(s_val)):03d}"
+                    except (ValueError, TypeError):
+                        session_map[k] = str(s_val).strip()
+                if rep_c and pd.notna(r[rep_c]):
+                    rp_val = r[rep_c]
+                    try:
+                        repeat_map[k] = f"rep-{int(float(rp_val)):02d}"
+                    except (ValueError, TypeError):
+                        repeat_map[k] = str(rp_val).strip()
                 if ven_c and pd.notna(r[ven_c]):
                     vendor_map[k] = canonicalize_vendor(r[ven_c])
                 if fld_c and pd.notna(r[fld_c]):
                     try:
                         field_map[k] = float(r[fld_c])
+                    except ValueError:
+                        pass
+                if age_c and pd.notna(r[age_c]):
+                    try:
+                        age_map[k] = float(r[age_c])
+                    except ValueError:
+                        pass
+                if sex_c and pd.notna(r[sex_c]):
+                    sex_map[k] = canonicalize_sex(r[sex_c])
+                if exc_c and pd.notna(r[exc_c]):
+                    try:
+                        exclude_map[k] = int(float(r[exc_c]))
                     except ValueError:
                         pass
 
@@ -558,12 +626,26 @@ def enrich_fthp(df: pd.DataFrame, raw_dir: Path) -> pd.DataFrame:
                 return mapping[k]
         return np.nan
 
+    meta_session = sub.apply(lambda r: lookup(r, session_map), axis=1)
+    sub["session_id"] = np.where(meta_session.notna(), meta_session, sub["session_id"])
+
+    meta_repeat = sub.apply(lambda r: lookup(r, repeat_map), axis=1)
+    sub["run_id"] = np.where(meta_repeat.notna(), meta_repeat, sub["run_id"])
+
+    sub["age"] = pd.to_numeric(sub.apply(lambda r: lookup(r, age_map), axis=1), errors="coerce")
+    meta_sex = sub.apply(lambda r: lookup(r, sex_map), axis=1)
+    sub["sex"] = np.where(meta_sex.notna(), meta_sex, "Unknown")
+    sub["fthp_exclude"] = pd.to_numeric(sub.apply(lambda r: lookup(r, exclude_map), axis=1), errors="coerce").fillna(0).astype(int)
+
     sub["scan_date_raw"] = sub.apply(lambda r: lookup(r, date_map), axis=1)
     sub["scan_date"] = pd.to_datetime(sub["scan_date_raw"], errors="coerce")
 
     if sub["scan_date"].notna().any():
         min_dt = sub["scan_date"].min()
         sub["years_since_first_scan"] = (sub["scan_date"] - min_dt).dt.total_seconds() / (365.25 * 86400.0)
+    elif sub["age"].notna().any():
+        # FTHP_Metadata.xlsx provides exact fractional age spanning ~2.60 years (48.64-51.23y)
+        sub["years_since_first_scan"] = sub["age"] - float(sub["age"].min())
     else:
         sub["years_since_first_scan"] = np.nan
 
@@ -581,23 +663,22 @@ def enrich_fthp(df: pd.DataFrame, raw_dir: Path) -> pd.DataFrame:
         axis=1,
     )
     sub["scanner_id"] = np.where(meta_scanner.notna(), meta_scanner, fallback_scanner)
-    sub["site_code"] = sub["scanner_id"]
 
-    # Within-session repeats: multiple scans on the same scanner & session/date
+    meta_site = sub.apply(lambda r: lookup(r, site_map), axis=1)
+    sub["site_code"] = np.where(meta_site.notna(), meta_site, sub["scanner_id"])
+
+    # Within-session repeats: multiple non-excluded scans on the same scanner & session/date
     session_key = np.where(
         sub["session_id"].astype(str).str.len() > 0,
         sub["session_id"].astype(str),
         sub["scan_date"].dt.strftime("%Y-%m-%d").fillna(sub["bids_stem"]),
     )
     sub["_fthp_sess_key"] = sub["scanner_id"].astype(str) + "__" + pd.Series(session_key, index=sub.index).astype(str)
-    counts = sub.groupby("_fthp_sess_key")["scan_id"].transform("count")
-    sub["is_within_scanner_repeat"] = counts >= 2
+    valid_mask = sub["fthp_exclude"] == 0
+    counts = sub.loc[valid_mask].groupby("_fthp_sess_key")["scan_id"].transform("count")
+    sub["is_within_scanner_repeat"] = False
+    sub.loc[valid_mask, "is_within_scanner_repeat"] = counts >= 2
     sub = sub.drop(columns=["_fthp_sess_key", "scan_date_raw"], errors="ignore")
-
-    if "age" not in sub.columns:
-        sub["age"] = np.nan
-    if "sex" not in sub.columns:
-        sub["sex"] = "Unknown"
     return sub
 
 

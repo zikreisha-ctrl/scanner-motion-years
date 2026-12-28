@@ -1,0 +1,12 @@
+cohort,model,n_scans,n_subjects,n_scanners,n_vendors,age_mean,age_min,age_max,hipp_mean_mm3,qc_mean
+fthp,fastsurfer_segonly,470,1,104,3,49.69,48.64,51.23,8097.1,0.8681
+fthp,synthseg_robust,557,1,116,3,49.7,48.64,51.23,7543.6,0.8464
+fthp,synthseg_standard,557,1,116,3,49.7,48.64,51.23,8442.5,0.8681
+ixi,fastsurfer_segonly,581,581,3,2,48.65,19.98,86.32,8761.7,0.8631
+ixi,synthseg_standard,581,581,3,2,48.65,19.98,86.32,8541.9,0.8631
+mr_art,fastsurfer_segonly,436,148,1,1,29.54,18.15,74.8,9114.2,0.8584
+mr_art,synthseg_robust,436,148,1,1,29.54,18.15,74.8,8335.8,0.8354
+mr_art,synthseg_standard,436,148,1,1,29.54,18.15,74.8,9008.2,0.8584
+on_harmony,fastsurfer_segonly,165,20,6,3,32.15,19.0,50.0,9081.1,0.8608
+on_harmony,synthseg_robust,165,20,6,3,32.15,19.0,50.0,8414.7,0.836
+on_harmony,synthseg_standard,165,20,6,3,32.15,19.0,50.0,9117.6,0.8608

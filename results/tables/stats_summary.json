@@ -1,0 +1,120 @@
+{
+  "n_rows_master_long": 4483,
+  "cohorts_present": [
+    "fthp",
+    "ixi",
+    "mr_art",
+    "on_harmony"
+  ],
+  "models_present": [
+    "fastsurfer_segonly",
+    "synthseg_robust",
+    "synthseg_standard"
+  ],
+  "bootstrap_resamples": 10000,
+  "mci_ad_hippocampus_annual_pct_loss": 3.5,
+  "table_row_counts": {
+    "ixi_normative_slopes.csv": 504,
+    "ixi_normative_curves.csv": 4221,
+    "repeatability_noise.csv": 84,
+    "on_harmony_vendor_swaps.csv": 42,
+    "on_harmony_vendor_matrix.csv": 252,
+    "fthp_clinical_spread.csv": 42,
+    "mr_art_motion_shifts.csv": 84,
+    "mr_art_motion_age_stratified.csv": 336,
+    "atrophy_yardstick_summary.csv": 126,
+    "decision_flip_rates.csv": 126,
+    "decision_flip_trajectories.csv": 14616,
+    "variance_decomposition.csv": 42,
+    "silent_failure_qc_roc.csv": 252,
+    "silent_failure_mr_art_stratified.csv": 63,
+    "silent_failure_scan_level.csv": 7308,
+    "loso_recalibration.csv": 360
+  },
+  "etiv_residual_params": {
+    "fastsurfer_segonly__bilateral_hippocampus": {
+      "gamma": 0.004287002118436283,
+      "mean_etiv": 1499271.712757315
+    },
+    "fastsurfer_segonly__bilateral_amygdala": {
+      "gamma": 0.0019354147694108205,
+      "mean_etiv": 1499271.712757315
+    },
+    "fastsurfer_segonly__bilateral_thalamus": {
+      "gamma": 0.009171686624153125,
+      "mean_etiv": 1499271.712757315
+    },
+    "fastsurfer_segonly__bilateral_caudate": {
+      "gamma": 0.0038751082048120986,
+      "mean_etiv": 1499271.712757315
+    },
+    "fastsurfer_segonly__bilateral_lateral_ventricles": {
+      "gamma": 0.018204019971077665,
+      "mean_etiv": 1499271.712757315
+    },
+    "fastsurfer_segonly__cerebral_cortex": {
+      "gamma": 0.3032003374676234,
+      "mean_etiv": 1499271.712757315
+    },
+    "fastsurfer_segonly__cerebral_white_matter": {
+      "gamma": 0.37370873480099603,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_robust__bilateral_hippocampus": {
+      "gamma": 0.004110317654995665,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_robust__bilateral_amygdala": {
+      "gamma": 0.00198010365050529,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_robust__bilateral_thalamus": {
+      "gamma": 0.009047797632352096,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_robust__bilateral_caudate": {
+      "gamma": 0.0044058169345634465,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_robust__bilateral_lateral_ventricles": {
+      "gamma": 0.019827710987674056,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_robust__cerebral_cortex": {
+      "gamma": 0.31311152196269315,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_robust__cerebral_white_matter": {
+      "gamma": 0.33803296301884167,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_standard__bilateral_hippocampus": {
+      "gamma": 0.004110317654995665,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_standard__bilateral_amygdala": {
+      "gamma": 0.00198010365050529,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_standard__bilateral_thalamus": {
+      "gamma": 0.009047797632352096,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_standard__bilateral_caudate": {
+      "gamma": 0.0044058169345634465,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_standard__bilateral_lateral_ventricles": {
+      "gamma": 0.019827710987674056,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_standard__cerebral_cortex": {
+      "gamma": 0.31311152196269315,
+      "mean_etiv": 1499271.712757315
+    },
+    "synthseg_standard__cerebral_white_matter": {
+      "gamma": 0.33803296301884167,
+      "mean_etiv": 1499271.712757315
+    }
+  }
+}
