@@ -4,6 +4,13 @@
 
 Reproducible radiology AI research repository targeting *Radiology: Artificial Intelligence* (RSNA), *Medical Physics* (AAPM), or *Human Brain Mapping / NeuroImage: Clinical*.
 
+## Manuscript
+
+- **Full Manuscript (PDF):** [paper/manuscript_radiology_ai.pdf](paper/manuscript_radiology_ai.pdf)
+- **Manuscript Source (Markdown):** [paper/manuscript_radiology_ai.md](paper/manuscript_radiology_ai.md)
+- **Publication Figures (300+ DPI PDF & PNG):** [figures/](figures/)
+- **Statistical Tables & LaTeX Tables 1–2:** [results/tables/](results/tables/)
+
 ## Repository Structure
 
 ```text
@@ -23,7 +30,9 @@ scanner-motion-years/
 ├── manifests/                  # NIfTI QC audit manifests (tracked)
 ├── results/tables/             # Publication CSV/JSON/LaTeX tables (tracked)
 ├── figures/                    # 300+ DPI PDF & PNG figures (tracked)
-├── paper/                      # Manuscript drafts and LaTeX fragments (tracked)
+├── paper/
+│   ├── manuscript_radiology_ai.pdf  # Compiled submission-ready manuscript PDF
+│   └── manuscript_radiology_ai.md   # Markdown manuscript source
 └── tests/
     └── test_pipeline_smoke.py  # End-to-end synthetic NIfTI smoke tests
 ```
